@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Notebook</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root {
+
+            --blue-abyss: #05102D;
+            --sidebar-bg: rgba(5, 16, 45, 0.9);
+            --main-bg: linear-gradient(90deg, #05102D, #0a1942, #05102D);
+           
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-main: #FFF7E3;
+            --text-p: #FFF7E3;
+            
+            --gold-1: #B89343;
+            --gold-2: #CDB178;
+            --gold-3: #DFCBA7;
+            --gold-gradient: linear-gradient(135deg, #B89343, #DFCBA7);
+            --gold-glow: rgba(184, 147, 67, 0.3);
+            
+            --sidebar-width: 260px;
+            --transition-speed: 0.3s;
+        }
+
+        [data-theme="light"] {
+            --blue-abyss: #E3F2FD; 
+            --sidebar-bg: rgba(255, 255, 255, 0.9);
+            --main-bg: linear-gradient(135deg, #E3F2FD 0%, #FFFFFF 100%);
+            
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --text-main: #05102D;
+            --text-p: #2C3E50;    
+            --gold-1: #8A6D2F; 
+            --gold-glow: rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            transition: background var(--transition-speed), color var(--transition-speed), border var(--transition-speed);
+        }
+
+        body {
+            background: var(--main-bg);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+  
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(15px);
+            position: fixed;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(0, 0, 0, 0.05);
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .logo-box {
+            width: 70px;
+            height: 70px;
+            margin: auto;
+            background: var(--gold-gradient);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px var(--gold-glow);
+        }
+
+        .logo-box i {
+            font-size: 30px;
+            color: #05102D;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 24px;
+            color: var(--text-main);
+            opacity: 0.7;
+            text-decoration: none;
+            transition: var(--transition-speed);
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(184, 147, 67, 0.1);
+            color: var(--gold-1);
+            padding-left: 30px;
+            opacity: 1;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(184,147,67,0.2), transparent);
+            border-left: 4px solid var(--gold-1);
+            color: var(--gold-1);
+            font-weight: 600;
+            opacity: 1;
+        }
+
+        .nav-item i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 20px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .theme-switch-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 5px;
+            margin-bottom: 10px;
+        }
+
+        .theme-label {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--gold-1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ios-switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 22px;
+        }
+
+        .ios-switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #3e4b6b;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: #34C759; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .notebook-section { width: 100%; max-width: 1100px; }
+
+        .title {
+            font-size: 32px;
+            letter-spacing: 2px;
+            color: var(--gold-1);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: var(--gold-1);
+            margin-bottom: 40px;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+
+    
+        .notebook-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            width: 100%;
+        }
+
+        .notebook-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        [data-theme="dark"] .notebook-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .notebook-card h3 { 
+            color: var(--gold-1); 
+            font-size: 22px; 
+            margin-bottom: 10px; 
+        }
+
+        .notebook-card p { 
+            font-size: 14px; 
+            color: var(--text-p); 
+            opacity: 0.9; 
+            margin-bottom: 5px; 
+        }
+
+        .notebook-card span { 
+            font-size: 12px; 
+            color: var(--gold-2); 
+            opacity: 0.7; 
+            display: block; 
+            margin-top: 15px; 
+            font-style: italic; 
+        }
+
+        .notebook-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--gold-1);
+            box-shadow: 0 15px 40px var(--gold-glow);
+        }
+
+    </style>
+</head>
+
+<body data-theme="dark">
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-box">
+            <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+    </div>
+
+    <nav>
+        <a href="#" class="nav-item">
+            <i class="fa-solid fa-house"></i> Dashboard
+        </a>
+        <a href="#" class="nav-item active">
+            <i class="fa-solid fa-book-open"></i> Virtual Notebooks
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fa-solid fa-list-check"></i> Tasks
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fa-solid fa-user"></i> Profile
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="theme-switch-container">
+            <span class="theme-label" id="theme-text">Dark Mode</span>
+            <label class="ios-switch">
+                <input type="checkbox" id="theme-toggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <a href="#" class="nav-item">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+    </div>
+</aside>
+
+<div class="main-content">
+    <section class="notebook-section">
+        <h2 class="title">Notebooks</h2>
+        <p class="subtitle">Select a subject to continue your studies</p>
+
+        <div class="notebook-grid">
+            <article class="notebook-card">
+                <h3>Dentistry</h3>
+                <p>Prof. Juan Carlo De Castro</p>
+                <span>Student: Mr. Juan Dela Cruz</span>
+            </article>
+
+            <article class="notebook-card">
+                <h3>Culinary</h3>
+                <p>Prof. Celeste Lim</p>
+                <span>Student: Mr. Juan Dela Cruz</span>
+            </article>
+
+            <article class="notebook-card">
+                <h3>Law</h3>
+                <p>Prof. Joel Cortez</p>
+                <span>Student: Mr. Juan Dela Cruz</span>
+            </article>
+
+            <article class="notebook-card">
+                <h3>Business Management</h3>
+                <p>Prof. Teresa Enunsacion</p>
+                <span>Student: Mr. Juan Dela Cruz</span>
+            </article>
+
+            <article class="notebook-card">
+                <h3>Civil Engineering</h3>
+                <p>Prof. Fredrick Butilio</p>
+                <span>Student: Mr. Juan Dela Cruz</span>
+            </article>
+
+            <article class="notebook-card">
+                <h3>Psychology</h3>
+                <p>Prof. Jina Gurrero</p>
+                <span>Student: Mr. Juan Dela Cruz</span>
+            </article>
+        </div>
+    </section>
+</div>
+
+<script>
+    const toggle = document.getElementById('theme-toggle');
+    const themeText = document.getElementById('theme-text');
+    
+    function setMode(isLight) {
+        if (isLight) {
+            document.body.setAttribute('data-theme', 'light');
+            themeText.textContent = "Light Mode";
+            localStorage.setItem('theme', 'light');
+        } else {
+            document.body.setAttribute('data-theme', 'dark');
+            themeText.textContent = "Dark Mode";
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+
+    const saved = localStorage.getItem('theme') || 'dark';
+    if (saved === 'light') {
+        toggle.checked = true;
+        setMode(true);
+    } else {
+        setMode(false);
+    }
+
+    toggle.addEventListener('change', function() {
+        setMode(this.checked);
+    });
+</script>
+
+</body>
+</html>
